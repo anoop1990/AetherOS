@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "aether-ai-assistant"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Project AetherOS local, loopback-only AI system assistant (ask-os)"
+publish = false
+
+[lib]
+name = "aether_ai"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aether-assistd"
+path = "src/bin/aether-assistd.rs"
+
+[[bin]]
+name = "ask-os"
+path = "src/bin/ask-os.rs"
+
+[[bin]]
+name = "aether-ai-helper"
+path = "src/bin/aether-ai-helper.rs"
+
+[dependencies]
+getrandom = "0.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+must_use_candidate = "allow"

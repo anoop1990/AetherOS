@@ -10,8 +10,12 @@ LICENSED_DIR := packages/aether-licensed
 LICENSE_ROOT_PUB ?=
 DEV_OUT ?= build/dev
 
+AI_DIR := packages/aether-ai-assistant
+AI_DEB_DIR ?= $(DEV_OUT)
+
 .PHONY: help test lint secret-scan validate-brand build-theme clean \
-	test-licensed lint-licensed build-licensed build-licensed-dev verify-licensed-deb
+	test-licensed lint-licensed build-licensed build-licensed-dev verify-licensed-deb \
+	test-ai lint-ai build-ai-dev verify-ai-deb
 
 help:
 	@echo "Targets:"
@@ -24,7 +28,11 @@ help:
 	@echo "  lint-licensed        rustfmt check and clippy with warnings denied"
 	@echo "  build-licensed       release .deb; needs LICENSE_ROOT_PUB=<vendor root public key file>"
 	@echo "  build-licensed-dev   development .deb with the committed dev root key (never release)"
-	@echo "  verify-licensed-deb  verify the aether-licensed .deb in $(OUT)"
+	@echo "  verify-licensed-deb  verify the aether-licensed .deb in $(AI_DEB_DIR)"
+	@echo "  test-ai              aether-ai-assistant unit, integration and packaging tests"
+	@echo "  lint-ai              rustfmt check and clippy with warnings denied"
+	@echo "  build-ai-dev         development ask-os / aether-assistd .deb into $(DEV_OUT)"
+	@echo "  verify-ai-deb        verify the aether-ai-assistant .deb in $(AI_DEB_DIR)"
 	@echo "  clean                remove build outputs"
 
 test:
@@ -63,6 +71,19 @@ LICENSED_DEB_DIR ?= $(DEV_OUT)
 
 verify-licensed-deb:
 	$(LICENSED_DIR)/packaging/tests/verify-deb.sh $$(ls $(LICENSED_DEB_DIR)/aether-licensed_*.deb | head -1)
+
+test-ai:
+	cd $(AI_DIR) && cargo test --locked --no-fail-fast
+
+lint-ai:
+	cd $(AI_DIR) && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
+
+build-ai-dev:
+	cd $(AI_DIR) && cargo build --release --locked
+	$(AI_DIR)/packaging/build-deb.sh $(DEV_OUT)
+
+verify-ai-deb:
+	$(AI_DIR)/packaging/tests/verify-deb.sh $$(ls $(AI_DEB_DIR)/aether-ai-assistant_*.deb | head -1)
 
 clean:
 	rm -rf $(OUT) build/work

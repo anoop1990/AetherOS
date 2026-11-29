@@ -1,0 +1,9 @@
+[Desktop Entry]
+# SPDX-License-Identifier: Apache-2.0
+Type=Application
+Name=Ask AetherOS
+Comment=Ask the local system assistant. Answers stay on this machine.
+Exec=aether-overlay
+Icon=dialog-question
+Terminal=false
+Categories=System;

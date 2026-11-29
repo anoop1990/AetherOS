@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Desktop overlay: ask a question in a dialog and show the answer in a text window.
+# The typed question is passed as one argument after "--". Nothing is evaluated by a shell.
+set -euo pipefail
+
+if ! command -v zenity >/dev/null 2>&1; then
+  echo "aether-overlay: install zenity to use the overlay, or run ask-os in a terminal" >&2
+  exit 1
+fi
+
+question="$(zenity --entry --title="Ask AetherOS" \
+  --text="Ask about this system. Answers are generated on this machine." || true)"
+
+if [[ -z "${question//[[:space:]]/}" ]]; then
+  exit 0
+fi
+
+{ ask-os -- "$question" 2>&1 || true; } | zenity --text-info --title="AetherOS" \
+  --width=640 --height=420 --editable=false 2>/dev/null || true

@@ -9,8 +9,8 @@ Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
 | Component | State |
 |-----------|-------|
 | `theme-builder/` (`aether-theme`) | Implemented and tested: manifest validation, branding render, `.deb` metapackage |
-| `packages/aether-licensed` | Phase 3 |
-| `packages/aether-ai-assistant` | Phase 4 |
+| `packages/aether-licensed` | Implemented and tested: Ed25519 licences, clock guard, grace period, D-Bus status |
+| `packages/aether-ai-assistant` | Implemented and tested: loopback `ask-os`, tool allowlist, polkit-gated changes. Real model inference not run here (see package README) |
 | `packages/aether-agent`, `apt-repo/`, `fleet-dashboard/` | Phase 5 |
 | `build/`, `installer/` (live-build, Calamares) | Phase 6 |
 

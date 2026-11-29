@@ -48,6 +48,40 @@ jobs:
           path: build/dev/*.deb
           if-no-files-found: error
 
+  aether-ai-assistant:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev xmllint libxml2-utils systemd
+      - name: Lint (rustfmt and clippy with warnings denied)
+        run: make lint-ai
+      - name: Tests (unit, integration, loopback protocol, packaging policy)
+        run: make test-ai
+      - name: Supply-chain audit
+        run: |
+          cargo install cargo-audit --locked
+          cd packages/aether-ai-assistant && cargo audit --deny warnings
+      - name: Build development package
+        run: make build-ai-dev
+      - name: Verify package layout, helper permissions and key hygiene
+        run: make verify-ai-deb AI_DEB_DIR=build/dev
+      - name: Validate the user unit
+        run: |
+          sed "s|/usr/bin/aether-assistd|$PWD/packages/aether-ai-assistant/target/release/aether-assistd|" \
+            packages/aether-ai-assistant/packaging/systemd/aether-assistd.service > "$RUNNER_TEMP/aether-assistd.service"
+          systemd-analyze verify "$RUNNER_TEMP/aether-assistd.service"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-ai-assistant-dev-deb
+          path: build/dev/aether-ai-assistant_*.deb
+          if-no-files-found: error
+
   theme-builder:
     runs-on: ubuntu-24.04
     steps:

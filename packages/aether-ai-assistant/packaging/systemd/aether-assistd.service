@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Per-user service. It runs as the logged-in user, so document search only sees that user's files.
+[Unit]
+Description=AetherOS local AI assistant (loopback only)
+Documentation=man:ask-os(1)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/aether-assistd
+Restart=on-failure
+RestartSec=10
+# Loopback only. systemd drops every other address family for this unit and its children.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_UNIX AF_INET
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=default.target

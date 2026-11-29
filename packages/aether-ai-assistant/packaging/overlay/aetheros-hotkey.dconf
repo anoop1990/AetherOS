@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Default GNOME binding: Super+Space opens the assistant overlay.
+# Super+Space is also the usual input-source switch. Users who rely on it
+# should change one of the two bindings in their settings.
+[org/gnome/settings-daemon/plugins/media-keys]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aether-ask/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/aether-ask]
+name='Ask AetherOS'
+command='aether-overlay'
+binding='<Super>space'
