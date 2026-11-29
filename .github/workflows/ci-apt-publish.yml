@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Phase 1 scope: validates the APT channel configuration carried in brand.yaml.
+# Signed repository publishing (reprepro, GPG signing) is added in Phase 5.
+name: ci-apt-publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "apt-repo/**"
+      - "theme-builder/aether_theme/**"
+      - "theme-builder/examples/**"
+      - ".github/workflows/ci-apt-publish.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  channel-config:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python3 -m pip install -e "theme-builder[test]"
+      - name: Validate brand APT section and generated sources
+        run: |
+          make validate-brand
+          PYTHONPATH=theme-builder python3 -m aether_theme render theme-builder/examples/default-brand.yaml --root "$RUNNER_TEMP/rendered"
+          grep -q '^Signed-By: /usr/share/keyrings/' "$RUNNER_TEMP/rendered/etc/apt/sources.list.d/"*.sources
+          if grep -RIn 'Enabled: yes' "$RUNNER_TEMP/rendered/etc/apt/sources.list.d/" | grep -q canary; then
+            echo "canary channel must not be enabled by default" >&2; exit 1
+          fi

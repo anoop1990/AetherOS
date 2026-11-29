@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+name: ci-packages
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "theme-builder/**"
+      - "Makefile"
+      - "scripts/**"
+      - ".github/workflows/ci-packages.yml"
+  pull_request:
+    paths:
+      - "theme-builder/**"
+      - "Makefile"
+      - "scripts/**"
+
+permissions:
+  contents: read
+
+jobs:
+  theme-builder:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e "theme-builder[test]" pyflakes
+      - name: Lint
+        run: make lint
+      - name: Unit tests
+        run: make test
+      - name: Secret scan
+        run: make secret-scan
+      - name: Build example branding package
+        run: make build-theme
+      - name: Verify package metadata
+        run: |
+          deb=$(ls build/out/*.deb)
+          test "$(dpkg-deb -f "$deb" Package)" = "aetheros-branding-desktop"
+          test "$(dpkg-deb -f "$deb" Architecture)" = "all"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: branding-deb
+          path: build/out/*.deb
+          if-no-files-found: error

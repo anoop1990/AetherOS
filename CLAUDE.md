@@ -1,0 +1,36 @@
+# Project AetherOS: working rules
+
+Project AetherOS is a Debian-based, white-label desktop OS. First-party code is Apache 2.0 (`SPDX-License-Identifier: Apache-2.0` header on every source file). The root `LICENSE` is the Apache 2.0 text.
+
+## Invariants
+
+- **No secrets in git.** Signing keys, licence private keys, tokens and `.env` files never enter the repository. `.gitignore` covers them and `make secret-scan` runs in CI.
+- **Brand data comes only from `brand.yaml`.** Never hard-code `Project AetherOS`, `aetheros` or colours outside `theme-builder/examples/` and tests. Generated output must be byte-identical for identical input.
+- **Validate before use.** Brand strings are constrained by `theme-builder/aether_theme/brand.schema.json`. Asset paths must stay inside the brand directory and pass magic-byte checks. Do not loosen these checks to make a build pass.
+- **Build output is not source.** `build/out/`, `*.deb`, `*.iso` and `dist/` are gitignored.
+- **Tests first.** New behaviour starts with a failing test. Run `make test` and `make lint` before claiming a change works.
+
+## Layout
+
+| Path | Purpose |
+|------|---------|
+| `theme-builder/` | `aether-theme` CLI: validate manifest, render branding tree, build `<slug>-branding-desktop` `.deb` |
+| `theme-builder/examples/` | Reference `default-brand.yaml` and its generated assets (`tools/gen_example_assets.py`) |
+| `scripts/secret-scan.sh` | Blocks committed private keys and tokens |
+| `.github/workflows/` | `ci-packages.yml`, `ci-iso-build.yml`, `ci-apt-publish.yml` |
+| `packages/`, `apt-repo/`, `installer/`, `build/` | Later phases (licensing, AI assistant, fleet, APT pipeline, live-build) |
+
+## Commands
+
+```bash
+make test            # unit tests (theme-builder)
+make lint            # pyflakes + byte-compile + shell syntax
+make secret-scan     # key and token patterns over tracked and unignored files
+make validate-brand  # validate BRAND=theme-builder/examples/default-brand.yaml
+make build-theme     # build build/out/aetheros-branding-desktop_<version>_all.deb
+```
+
+## Git
+
+- Development branch: `claude/aetheros-execution-plan-7hc5h2`.
+- Commit messages and pull requests carry the attribution lines required by the session.

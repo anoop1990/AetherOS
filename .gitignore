@@ -1,0 +1,46 @@
+# Secrets and signing material: never commit
+*.key
+*.pem
+*.gpg.priv
+*.sec
+*.p12
+*.pfx
+secrets/
+.env
+.env.*
+!.env.example
+license-keys/private/
+*.ed25519.priv
+
+# Build outputs
+out/
+dist/
+build/out/
+build/work/
+*.deb
+*.iso
+*.img
+*.squashfs
+*.buildinfo
+*.changes
+*.dsc
+*.tar.gz
+*.tar.xz
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Rust / Go / Node
+target/
+node_modules/
+coverage/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

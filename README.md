@@ -1,0 +1,29 @@
+# Project AetherOS
+
+A Debian-based, white-label desktop and workstation OS. The distribution name, colours, assets and APT channels all come from one `brand.yaml`, so a vendor can ship its own branded build from the same source.
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+## Status
+
+| Component | State |
+|-----------|-------|
+| `theme-builder/` (`aether-theme`) | Implemented and tested: manifest validation, branding render, `.deb` metapackage |
+| `packages/aether-licensed` | Phase 3 |
+| `packages/aether-ai-assistant` | Phase 4 |
+| `packages/aether-agent`, `apt-repo/`, `fleet-dashboard/` | Phase 5 |
+| `build/`, `installer/` (live-build, Calamares) | Phase 6 |
+
+## Quick start
+
+```bash
+make test            # run unit tests
+make validate-brand  # validate the example brand manifest
+make build-theme     # build build/out/aetheros-branding-desktop_1.0_all.deb
+```
+
+Requires Python 3.11+, `PyYAML`, `jsonschema`, and `dpkg-deb` for packaging.
+
+## Creating a white-label brand
+
+Copy `theme-builder/examples/default-brand.yaml` next to its assets, edit the values, then run `make validate-brand BRAND=path/to/brand.yaml`. See `theme-builder/aether_theme/brand.schema.json` for every field and its constraints.

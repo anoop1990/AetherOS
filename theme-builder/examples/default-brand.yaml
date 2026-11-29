@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Reference brand manifest for Project AetherOS. Copy and edit for a white-label build.
+# All relative asset paths are resolved against the directory containing this file.
+schema_version: 1
+
+distro_name: Project AetherOS
+distro_slug: aetheros
+version: "1.0"
+codename: Aether
+vendor_name: Project AetherOS Contributors
+homepage_url: https://aetheros.example/
+support_url: https://aetheros.example/support
+
+colors:
+  primary: "#1F6FEB"
+  accent: "#2EA043"
+  background: "#0D1117"
+  surface: "#161B22"
+  foreground: "#E6EDF3"
+  muted: "#8B949E"
+
+assets:
+  logo: assets/logo.png
+  wallpaper: assets/wallpaper.png
+  boot_logo: assets/logo.png
+  installer_logo: assets/logo.png
+
+apt:
+  channel_base_url: https://apt.aetheros.example/repo
+  keyring_path: /usr/share/keyrings/aetheros-archive-keyring.gpg
+  channels:
+    - canary
+    - stable
