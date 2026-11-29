@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "aether-licensed"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Project AetherOS offline licence verification, clock guard and status daemon"
+publish = false
+
+[lib]
+name = "aether_licensed"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aether-licensed"
+path = "src/bin/aether-licensed.rs"
+
+[[bin]]
+name = "aether-lic"
+path = "src/bin/aether-lic.rs"
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = "2"
+getrandom = "0.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+zbus = "5"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Error variants are documented on their enums, so per-function `# Errors`
+# sections would repeat them. `#[must_use]` on these small helpers adds noise
+# without catching bugs. Both are allowed crate-wide on purpose.
+missing_errors_doc = "allow"
+must_use_candidate = "allow"

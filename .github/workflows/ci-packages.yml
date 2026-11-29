@@ -19,6 +19,35 @@ permissions:
   contents: read
 
 jobs:
+  aether-licensed:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev dbus
+      - name: Lint (rustfmt and clippy with warnings denied)
+        run: make lint-licensed
+      - name: Tests (unit, integration, CLI)
+        run: make test-licensed
+      - name: Supply-chain audit
+        run: |
+          cargo install cargo-audit --locked
+          cd packages/aether-licensed && cargo audit --deny warnings
+      - name: Build development package
+        run: make build-licensed-dev
+      - name: Verify package layout, permissions and key hygiene
+        run: make verify-licensed-deb LICENSED_DEB_DIR=build/dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-licensed-dev-deb
+          path: build/dev/*.deb
+          if-no-files-found: error
+
   theme-builder:
     runs-on: ubuntu-24.04
     steps:

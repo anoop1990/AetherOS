@@ -6,16 +6,26 @@ PYTHON ?= python3
 BRAND ?= theme-builder/examples/default-brand.yaml
 OUT ?= build/out
 
-.PHONY: help test lint secret-scan validate-brand build-theme clean
+LICENSED_DIR := packages/aether-licensed
+LICENSE_ROOT_PUB ?=
+DEV_OUT ?= build/dev
+
+.PHONY: help test lint secret-scan validate-brand build-theme clean \
+	test-licensed lint-licensed build-licensed build-licensed-dev verify-licensed-deb
 
 help:
 	@echo "Targets:"
-	@echo "  test            run all unit tests"
-	@echo "  lint            static checks (pyflakes, byte-compile, shell syntax)"
-	@echo "  secret-scan     fail if tracked or new files contain key or token material"
-	@echo "  validate-brand  validate BRAND=$(BRAND)"
-	@echo "  build-theme     build the <slug>-branding-desktop .deb into $(OUT)"
-	@echo "  clean           remove build outputs"
+	@echo "  test                 run all unit tests (theme-builder)"
+	@echo "  lint                 static checks (pyflakes, byte-compile, shell syntax)"
+	@echo "  secret-scan          fail if tracked or new files contain key or token material"
+	@echo "  validate-brand       validate BRAND=$(BRAND)"
+	@echo "  build-theme          build the <slug>-branding-desktop .deb into $(OUT)"
+	@echo "  test-licensed        aether-licensed unit and integration tests"
+	@echo "  lint-licensed        rustfmt check and clippy with warnings denied"
+	@echo "  build-licensed       release .deb; needs LICENSE_ROOT_PUB=<vendor root public key file>"
+	@echo "  build-licensed-dev   development .deb with the committed dev root key (never release)"
+	@echo "  verify-licensed-deb  verify the aether-licensed .deb in $(OUT)"
+	@echo "  clean                remove build outputs"
 
 test:
 	cd theme-builder && $(PYTHON) -m pytest -q
@@ -33,6 +43,26 @@ validate-brand:
 
 build-theme:
 	PYTHONPATH=theme-builder $(PYTHON) -m aether_theme build-deb $(BRAND) --out $(OUT)
+
+test-licensed:
+	cd $(LICENSED_DIR) && cargo test --locked
+
+lint-licensed:
+	cd $(LICENSED_DIR) && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
+
+build-licensed:
+	@test -n "$(LICENSE_ROOT_PUB)" || { echo "set LICENSE_ROOT_PUB to the vendor root public key file" >&2; exit 2; }
+	cd $(LICENSED_DIR) && AETHER_RELEASE_BUILD=1 AETHER_LICENSE_PUBKEY=$(abspath $(LICENSE_ROOT_PUB)) cargo build --release --locked
+	$(LICENSED_DIR)/packaging/build-deb.sh $(OUT)
+
+build-licensed-dev:
+	cd $(LICENSED_DIR) && cargo build --release --locked
+	$(LICENSED_DIR)/packaging/build-deb.sh $(DEV_OUT)
+
+LICENSED_DEB_DIR ?= $(DEV_OUT)
+
+verify-licensed-deb:
+	$(LICENSED_DIR)/packaging/tests/verify-deb.sh $$(ls $(LICENSED_DEB_DIR)/aether-licensed_*.deb | head -1)
 
 clean:
 	rm -rf $(OUT) build/work
