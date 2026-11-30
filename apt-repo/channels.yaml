@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Channel model for the AetherOS APT repository. Promotion is one way: canary -> stable -> oem-<slug>.
+# The signing key ID is NOT stored here. It comes from the AETHER_REPO_SIGNING_KEY environment variable.
+schema_version: 1
+origin: AetherOS
+label: AetherOS
+architectures:
+  - amd64
+  - arm64
+components:
+  - main
+channels:
+  - name: canary
+    promotes_from: null
+    description: New builds for internal testing. Never installed automatically.
+  - name: stable
+    promotes_from: canary
+    description: Released builds. Automatic security updates come from here.
+  - name: oem
+    promotes_from: stable
+    description: OEM-branded suites. One suite per OEM, named oem-<slug>.
+oems:
+  - slug: acme

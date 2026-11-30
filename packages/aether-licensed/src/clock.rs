@@ -141,12 +141,12 @@ impl AnchorStore {
 
     /// Persist the anchor atomically with mode 0600.
     pub fn save(&self, anchor: &Anchor) -> Result<(), ClockError> {
-        if let Ok(meta) = fs::symlink_metadata(&self.path) {
-            if !meta.file_type().is_file() {
-                return Err(ClockError::UnsafePath(
-                    "anchor must be a regular file".into(),
-                ));
-            }
+        if let Ok(meta) = fs::symlink_metadata(&self.path)
+            && !meta.file_type().is_file()
+        {
+            return Err(ClockError::UnsafePath(
+                "anchor must be a regular file".into(),
+            ));
         }
         let parent = self
             .path

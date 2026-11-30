@@ -81,11 +81,9 @@ fn status(args: &[String]) -> ExitCode {
     let json = args.iter().any(|a| a == "--json");
     let local = args.iter().any(|a| a == "--local");
 
-    if !local {
-        if let Some(fields) = query_daemon() {
-            print_fields(&fields, json);
-            return ExitCode::SUCCESS;
-        }
+    if !local && let Some(fields) = query_daemon() {
+        print_fields(&fields, json);
+        return ExitCode::SUCCESS;
     }
 
     let key = match keys::embedded_public_key() {

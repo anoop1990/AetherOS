@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Keep canary out of automatic installs. Stable is preferred. OEM suites use the same priority as stable.
+Package: *
+Pin: release o=AetherOS,a=canary
+Pin-Priority: 100
+
+Package: *
+Pin: release o=AetherOS,a=stable
+Pin-Priority: 500

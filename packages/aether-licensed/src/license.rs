@@ -76,10 +76,10 @@ impl Payload {
         if self.issued_at < 0 || self.issued_at > self.expires_at {
             return Err(schema("validity window is invalid"));
         }
-        if let Some(hash) = &self.hardware_hash {
-            if !is_lower_hex_64(hash) {
-                return Err(schema("hardware_hash must be 64 lowercase hex digits"));
-            }
+        if let Some(hash) = &self.hardware_hash
+            && !is_lower_hex_64(hash)
+        {
+            return Err(schema("hardware_hash must be 64 lowercase hex digits"));
         }
         if self.feature_flags.len() > MAX_FEATURES {
             return Err(schema("too many feature flags"));

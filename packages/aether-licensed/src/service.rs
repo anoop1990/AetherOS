@@ -149,12 +149,12 @@ pub fn install_license(
     let token = token.trim();
     let payload = parse_and_verify(token, key)?;
 
-    if let Ok(meta) = fs::symlink_metadata(dest) {
-        if !meta.file_type().is_file() {
-            return Err(ServiceError::Refused(
-                "destination is not a regular file".into(),
-            ));
-        }
+    if let Ok(meta) = fs::symlink_metadata(dest)
+        && !meta.file_type().is_file()
+    {
+        return Err(ServiceError::Refused(
+            "destination is not a regular file".into(),
+        ));
     }
     let parent = dest
         .parent()

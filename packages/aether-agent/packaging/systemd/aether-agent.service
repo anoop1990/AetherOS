@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=AetherOS device heartbeat (non-personal fields only)
+Documentation=man:aether-agent(1)
+ConditionPathExists=/etc/aetheros/agent.env
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/aetheros/agent.env
+ExecStart=/usr/bin/aether-agent heartbeat --endpoint ${AETHER_FLEET_ENDPOINT}
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/apt/sources.list.d /var/lib/aetheros
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StateDirectory=aetheros
+StateDirectoryMode=0700

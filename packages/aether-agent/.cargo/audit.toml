@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# Advisories accepted for aether-licensed. Each entry needs a reason and a review date.
+[advisories]
+ignore = [
+  # zvariant, zvariant_derive and zbus_names are flagged as unmaintained. These are
+  # warnings, not known vulnerabilities, and no patched release exists. They are
+  # transitive dependencies of zbus 5, the last line with the blocking D-Bus API this
+  # daemon uses. Migrate to zbus 6 (async) to clear them. Review by 2027-03-31.
+  "RUSTSEC-2026-0370", # zvariant
+  "RUSTSEC-2026-0371", # zbus_names
+  "RUSTSEC-2026-0372", # zvariant_derive
+]

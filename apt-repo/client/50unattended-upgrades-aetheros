@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Unattended upgrades for AetherOS. Only the stable suite is followed.
+// Canary is never listed, so it is never applied automatically. OEM suites add their own line.
+Unattended-Upgrade::Origins-Pattern {
+        "origin=AetherOS,archive=stable";
+};
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";

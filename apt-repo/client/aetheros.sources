@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Template for reference. The device agent writes the live file (aetheros-channel.sources)
+# from the brand file. Nothing is enabled by default.
+Types: deb
+URIs: https://apt.aetheros.example/repo
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/aetheros-archive-keyring.gpg
+Enabled: no

@@ -82,6 +82,85 @@ jobs:
           path: build/dev/aether-ai-assistant_*.deb
           if-no-files-found: error
 
+  aether-agent:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev
+      - name: Lint (rustfmt and clippy with warnings denied)
+        run: make lint-agent
+      - name: Tests (unit, integration, CLI)
+        run: make test-agent
+      - name: Supply-chain audit
+        run: |
+          cargo install cargo-audit --locked
+          make audit-agent
+      - name: Build development package
+        run: make build-agent-dev
+      - name: Verify package layout, timer and key hygiene
+        run: make verify-agent-deb AGENT_DEB_DIR=build/dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-agent-dev-deb
+          path: build/dev/aether-agent_*.deb
+          if-no-files-found: error
+
+  apt-repo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install signing and repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnupg reprepro dpkg-dev apt
+          python3 -m pip install --upgrade pytest pyyaml
+      - name: Channel model, promotion rules and end-to-end signed repository
+        run: make test-apt-repo
+
+  fleet-dashboard:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fleet_test
+          POSTGRES_PASSWORD: fleet_test_pw
+          POSTGRES_DB: fleet_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fleet_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      FLEET_TEST_DATABASE_URL: postgres://fleet_test:fleet_test_pw@127.0.0.1:5432/fleet_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the licence verifier used for the cross-language check
+        run: cargo build --release --locked --manifest-path packages/aether-licensed/Cargo.toml
+      - name: Install dependencies (locked)
+        run: |
+          (cd fleet-dashboard && npm ci)
+          (cd fleet-dashboard/web && npm ci)
+      - name: Typecheck
+        run: make lint-fleet
+      - name: Tests (database, auth, licences, heartbeat, SQL safety, interop)
+        env:
+          AETHER_LIC_BIN: ${{ github.workspace }}/packages/aether-licensed/target/release/aether-lic
+        run: make test-fleet
+      - name: Build
+        run: make build-fleet
+      - name: Dependency audit (high and above)
+        run: make audit-fleet
+
   theme-builder:
     runs-on: ubuntu-24.04
     steps:
